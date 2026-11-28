@@ -1,54 +1,56 @@
 # CLAUDE.md — AvocadoLiveLoader
 
-Coding guidelines: @~/private-projects/claude-infra/global/guidelines/python.md, @~/private-projects/claude-infra/global/guidelines/swift.md
+An Ableton Live Remote Script (`AvocadoLoader`) plus a shared Swift client that let the Avocado menu bar apps add a
+catalog Max for Live device to a new or the selected Live track in one undo step. Apps send one UDP JSON datagram to
+127.0.0.1:47500, and the script loads the device through the Live Object Model (`browser.load_item`).
 
-An Ableton Live Remote Script (`AvocadoLoader`, UDP JSON on 127.0.0.1:47500) plus a shared Swift client that lets the
-Avocado menu bar apps add catalog Max for Live devices to a new or selected Live track in one undo step. Stack: Python 3.11 (inside Live), Swift (compiled into the apps).
-
-Team rules (clean code, structure, token efficiency, git workflow) come from the global `CLAUDE.md`; this file only adds
-what is specific to this project.
+Team rules come from the global `CLAUDE.md`; this file only adds what is specific to this project.
 
 ## Branches
 
-`main` only has `.gitignore` and lags far behind. Most advanced and INSTALLED: `live-loader` (eb1a7ee; worktree
-`.claude/worktrees/loader`), unmerged, no remote. Until merged, app builds need `AVOCADO_LIVE_LOADER=<that worktree>`.
-Related app branches live in other repos (MIDI Hub `live-devices`, USB Instrument Monitor `live-devices`).
+`main` only has `.gitignore`. The code is on `live-loader` (pushed to origin, unmerged; local worktree
+`.claude/worktrees/loader`), which also carries a short CLAUDE.md of its own. Run every command below on `live-loader`.
 
-## Commands (quiet variants — always use these)
+## Commands
 
 | Task | Command |
 |---|---|
-| All checks (Python tests, Swift build, UDP test) | `./check.sh 2>&1 \| grep -E 'FAIL\|passed\|OK\|error'` |
-| Python tests only | `python3 tests/run_python_tests.py 2>&1 \| tail -n 40` |
-| Install Remote Script + catalog | `./install.sh` |
+| All checks (Python tests, Swift build with warnings as errors, UDP round trip) | `./check.sh 2>&1 \| grep -E 'FAIL\|failed\|passed\|OK\|error'` |
+| Python tests only | `python3 tests/run_python_tests.py 2>&1 \| tail -n 5` |
+| Lint (CI only; `pipx` is not installed locally) | `pipx run ruff check RemoteScript tests && pipx run ruff format --check RemoteScript tests` |
+| Install Remote Script + catalog into Live's User Library | `./install.sh` |
 
-## Architecture (one line)
+CI (`.github/workflows/ci.yml`, macos-15, Python 3.11) runs the lint, then `./check.sh`. The first Swift build is slow
+(cold module cache); run `check.sh` in the background.
 
-Apps send UDP JSON to the Remote Script (`protocol.py` wire format, `browser_lookup.py` path to browser item, `placement.py` which track, `surface.py` Live glue), which calls `song.create_*_track` and `browser.load_item`; the device list is `catalog/m4l-devices.json`.
-
-## Where things live
+## Structure
 
 ```
-RemoteScript/AvocadoLoader/   protocol.py, browser_lookup.py, placement.py (pure), surface.py (Live glue)
-Swift/                        LiveDeviceLoader.swift (client + menu builder)
-catalog/                      m4l-devices.json (-> ~/Library/Application Support/Avocado/)
-tests/                        python/, swift/, fake_live.py, run_python_tests.py
-check.sh  install.sh
+RemoteScript/AvocadoLoader/  __init__.py (create_instance), surface.py (Live glue: socket + track/browser calls)
+                             protocol.py (wire format), browser_lookup.py (path -> browser item), placement.py (which track)
+Swift/LiveDeviceLoader.swift catalog decoding, UDP client, NSMenu builder; compiled into the apps, never copied
+catalog/m4l-devices.json     the one device list (name, kind midi/audio, hardware keys, User Library path)
+tests/python/                unittest tests for the pure modules; fakes.py stands in for Live's browser nodes
+tests/swift/main.swift       plain test executable (no XCTest) with a check() helper
+tests/fake_live.py           UDP server using the real protocol module, for the Swift round-trip test
+check.sh, install.sh         zsh, set -euo pipefail, paths from ${0:A:h}
 ```
 
-## Conventions specific to this project
+## Conventions
 
-- The Remote Script runs on Live's Python 3.11. Only `surface.py` may import `Live`/`_Framework`; the rest stays pure and testable.
-- Port 47500 (Avocado Bridge uses 47400-47471, AVO BOP 47480/47481).
-- Swift client: Command Line Tools only, Swift 5 mode, `-warnings-as-errors`. Apps compile the file from `${AVOCADO_LIVE_LOADER:-~/github/AvocadoLiveLoader}`.
-- New device: add it to the catalog, run `./check.sh` and `./install.sh`.
-
-## Workflow
-
-- Plan/decisions: `docs/PLAN.md` and `docs/DECISIONS.md` once created by /plan-project.
+- The Remote Script runs on Live's Python 3.11. Only `surface.py` imports `Live`/`_Framework`; everything else stays
+  pure so the tests run without Live.
+- Docstrings: purpose line, then one line per parameter, then `Returns ...; raises ...`.
+- Value types are `@dataclass(frozen=True)`; domain errors subclass `ValueError` (`ProtocolError`, `PlacementError`).
+- Tunables are module constants (`PORT`, `SEARCH_NODE_BUDGET`, `MAX_REQUESTS_PER_TICK`); comments say *why*.
+- Ruff: line length 120, target py311, rules E F W I B (`pyproject.toml`).
+- Swift: Command Line Tools only, Swift 5 mode, `-warnings-as-errors`, target arm64 macOS 14.
+- New device: add it to the catalog, run `./check.sh`, then `./install.sh`. Apps re-read the catalog on every menu open.
 
 ## Gotchas
 
-- Live must be restarted after install and AvocadoLoader chosen in a Control Surface slot. Never GUI-script Settings; the user enables it.
-- Without it the apps alert "Live didn't answer" and fall back to `open -a` (selected track only).
-- Verified by tests and a fake Live only; not verified inside Live.
+- After `./install.sh`, Live must be restarted and AvocadoLoader picked in a Control Surface slot by the user. Never
+  GUI-script Live's Settings.
+- Without that slot the apps say "Live didn't answer" and offer Open in Live (selected track only).
+- `install.sh` reads `libraryRoot` from the catalog and fails if the User Library is not there.
+- Tested with unit tests and a fake Live only; not yet verified inside Live.
