@@ -1,0 +1,15 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dorefraim-dev/AvocadoSync/main/docs/avocado.schema.json",
+  "id": "avocado-live-loader",
+  "name": "Avocado Live Loader",
+  "type": "plugin",
+  "summary": "Ableton Live remote script that loads our devices.",
+  "repository": "dorefraim-dev/AvocadoLiveLoader",
+  "platforms": ["macOS"],
+  "architectures": ["arm64"],
+  "tags": ["UTILITIES"],
+  "components": [
+    { "kind": "file", "path": "AvocadoLoader", "destination": "$ABLETON_USER_LIBRARY/Remote Scripts" }
+  ],
+  "build": { "products": ["RemoteScript/AvocadoLoader"] }
+}
