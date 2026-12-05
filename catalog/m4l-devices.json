@@ -1,0 +1,37 @@
+{
+  "port": 47500,
+  "liveApp": "/Applications/Ableton Live 12 Beta.app",
+  "libraryRoot": "~/Music/Music Production/Samples/User Library",
+  "hardwareNames": {
+    "analogRytm": "Analog Rytm",
+    "octatrack": "Octatrack",
+    "syntrx": "SYNTRX II",
+    "db01": "DB-01",
+    "dThing": "D-Thing",
+    "boppad": "BopPad"
+  },
+  "devices": [
+    { "name": "Rytm Switcher", "kind": "midi", "hardware": ["analogRytm"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/Rytm Switcher/Rytm Switcher.amxd" },
+    { "name": "AVO BOP", "kind": "midi", "hardware": ["boppad", "analogRytm", "dThing"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/AVO BOP/AVO BOP.amxd" },
+    { "name": "AVO BOP Out", "kind": "midi", "hardware": ["boppad", "analogRytm", "dThing"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/AVO BOP/AVO BOP Out.amxd" },
+    { "name": "Octatrack Bridge", "kind": "midi", "hardware": ["octatrack"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/Octatrack Bridge/Octatrack Bridge.amxd" },
+    { "name": "OT Crossfader", "kind": "midi", "hardware": ["octatrack"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/Octatrack Bridge/OT Crossfader.amxd" },
+    { "name": "Octatrack Slicer", "kind": "audio", "hardware": ["octatrack"],
+      "path": "Presets/Audio Effects/Max Audio Effect/Octatrack Slicer/Octatrack Slicer.amxd" },
+    { "name": "SYNTRX II Controller", "kind": "midi", "hardware": ["syntrx"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/SYNTRX II Controller/SYNTRX II Controller.amxd" },
+    { "name": "SYNTRX II Joystick", "kind": "midi", "hardware": ["syntrx"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/SYNTRX II Joystick/SYNTRX II Joystick.amxd" },
+    { "name": "Syntrx 2 Helper", "kind": "audio", "hardware": ["syntrx"],
+      "path": "Presets/Audio Effects/Max Audio Effect/Syntrx 2 Helper/Syntrx 2 Helper.amxd" },
+    { "name": "DB-01", "kind": "midi", "hardware": ["db01"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/DB-01/DB-01.amxd" },
+    { "name": "D-Thing", "kind": "midi", "hardware": ["dThing"],
+      "path": "Presets/MIDI Effects/Max MIDI Effect/D-Thing/D-Thing.amxd" }
+  ]
+}
