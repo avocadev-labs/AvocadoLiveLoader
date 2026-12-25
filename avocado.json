@@ -4,7 +4,7 @@
   "name": "Avocado Live Loader",
   "type": "plugin",
   "summary": "Ableton Live remote script that loads our devices.",
-  "repository": "dorefraim-dev/AvocadoLiveLoader",
+  "repository": "avocadev-labs/AvocadoLiveLoader",
   "platforms": ["macOS"],
   "architectures": ["arm64"],
   "tags": ["UTILITIES"],
